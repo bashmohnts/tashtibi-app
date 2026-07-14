@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتقن البناء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Cairo', system-ui, sans-serif; }
+    </style>
+</head>
+<body class="bg-zinc-100">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white border-b px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-x-3">
+                <div class="w-11 h-11 bg-blue-700 rounded-2xl flex items-center justify-center">
+                    <i class="fa-solid fa-hard-hat text-white text-3xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-blue-800">نتقن البناء</h1>
+                    <p class="text-sm text-zinc-500">دليل التشطيبات التفاعلي</p>
+                </div>
+            </div>
+            
+            <div class="flex gap-x-2">
+                <button onclick="printReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-x-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span>طباعة التقرير</span>
+                </button>
+                
+                <button onclick="showUpgradeModal()" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2.5 rounded-2xl text-sm font-semibold flex items-center gap-x-2">
+                    <i class="fa-solid fa-crown"></i>
+                    <span>النسخة المدفوعة</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <!-- Project Info -->
+            <div class="bg-white rounded-3xl border p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="font-bold text-xl">بيانات المشروع</h2>
+                    <div class="flex gap-x-2">
+                        <button onclick="saveProject()" class="bg-blue-600 text-white px-4 py-2 rounded-2xl text-sm flex items-center gap-x-2">
+                            <i class="fa-solid fa-save"></i> حفظ
+                        </button>
+                        <button onclick="resetProject()" class="bg-red-500 text-white px-4 py-2 rounded-2xl text-sm flex items-center gap-x-2">
+                            <i class="fa-solid fa-trash"></i> مسح
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-sm">اسم المشروع</label>
+                        <input type="text" id="project-name" value="مشروع تشطيب شقة" class="w-full border rounded-2xl px-4 py-3 mt-1">
+                    </div>
+                    <div>
+                        <label class="text-sm">نوع المشروع</label>
+                        <select id="project-type" class="w-full border rounded-2xl px-4 py-3 mt-1">
+                            <option value="شقة">شقة</option>
+                            <option value="فيلا">فيلا</option>
+                            <option value="محل تجاري">محل تجاري</option>
+                            <option value="تجديد">تجديد</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="bg-white rounded-3xl border p-6 mb-6">
+                <div class="flex justify-between mb-2">
+                    <span class="font-semibold">نسبة الإنجاز</span>
+                    <span id="progress-text" class="font-bold text-blue-700 text-2xl">0%</span>
+                </div>
+                <div class="bg-zinc-200 h-4 rounded-full"><div id="progress-bar" class="bg-blue-600 h-4 rounded-full transition-all" style="width:0%"></div></div>
+            </div>
+
+            <!-- Checklist -->
+            <div class="bg-white rounded-3xl border p-6">
+                <h3 class="font-bold text-xl mb-5">قائمة التشطيب</h3>
+                <div id="checklist-container" class="space-y-8"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- دليل التنفيذ Modal -->
+    <div id="guide-modal" onclick="if (event.target.id === 'guide-modal') hideGuideModal()" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+        <div onclick="event.stopImmediatePropagation()" class="bg-white rounded-3xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="guide-title" class="text-2xl font-bold text-blue-800"></h3>
+                <button onclick="hideGuideModal()" class="text-3xl leading-none text-zinc-400 hover:text-zinc-600">&times;</button>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <h4 class="font-semibold text-lg mb-3 flex items-center gap-x-2 text-emerald-600">
+                        <i class="fa-solid fa-check-circle"></i>
+                        <span>طريقة التنفيذ الصحيحة</span>
+                    </h4>
+                    <div id="guide-steps" class="text-zinc-700 leading-relaxed bg-emerald-50 p-4 rounded-2xl"></div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-lg mb-3 flex items-center gap-x-2 text-red-600">
+                        <i class="fa-solid fa-exclamation-triangle"></i>
+                        <span>الأخطاء الشائعة</span>
+                    </h4>
+                    <div id="guide-mistakes" class="text-zinc-700 leading-relaxed bg-red-50 p-4 rounded-2xl"></div>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t flex justify-end">
+                <button onclick="hideGuideModal()" class="px-6 py-2.5 bg-zinc-200 hover:bg-zinc-300 rounded-2xl font-semibold">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const checklistData = [
+            {
+                stage: "مرحلة التأسيس والأعمال الأولية",
+                items: [
+                    { text: "المعاينة والرفع المساحي وتحديد أماكن الفرش", guide: "يتم عمل رفع مساحي دقيق وتحديد أماكن الأثاث قبل البدء في أي أعمال.", mistakes: "• عدم تحديد أماكن الفرش من البداية<br>• عمل تأسيس بدون دراسة" },
+                    { text: "أعمال الهدد والمباني الجديدة", guide: "يتم هدم الأجزاء المطلوبة وبناء الحوائط الجديدة حسب التصميم.", mistakes: "• هدم زائد عن الحاجة<br>• بناء بدون مراعاة التصميم" },
+                    { text: "التكسير المبدئي لمسارات السباكة والكهرباء", guide: "يتم تكسير المسارات المطلوبة للتمديدات قبل أعمال التأسيس.", mistakes: "• تكسير عشوائي<br>• عدم مراعاة أماكن الفرش" },
+                    { text: "تأسيس الكهرباء (الخراطيم والعلب الماجيك)", guide: "يتم تمديد الخراطيم وتركيب العلب الكهربائية حسب التصميم.", mistakes: "• تمديد بدون دراسة<br>• وضع العلب في أماكن خاطئة" },
+                    { text: "تأسيس السباكة (مواسير التغذية والصرف)", guide: "يتم تمديد مواسير المياه والصرف مع مراعاة الميول.", mistakes: "• عدم عمل ميول صحيحة<br>• تمديد بدون اختبار" },
+                    { text: "اختبار كبس مواسير السباكة من الشركة المعنية", guide: "يتم عمل اختبار ضغط للمواسير قبل الإغلاق.", mistakes: "• عدم عمل اختبار ضغط<br>• إغلاق المواسير بدون اختبار" },
+                    { text: "عزل أرضيات الحمامات والمطابخ واختباره بالماء لمدة 48 ساعة", guide: "يتم عمل عزل مائي كامل واختباره بالماء.", mistakes: "• عدم رفع العزل على الحوائط<br>• عدم اختبار العزل" },
+                    { text: "تأسيس التكييفات (دفن النحاس والصرف)", guide: "يتم تمديد نحاس التكييف والصرف قبل أعمال المحارة.", mistakes: "• تمديد بدون عزل<br>• وضع المواسير في أماكن خاطئة" },
+                    { text: "تركيب الحلوق الخشبية (الحلق الزفر)", guide: "يتم تركيب حلوق الأبواب وضبطها قبل أعمال المحارة.", mistakes: "• تركيب الحلوق بعد المحارة<br>• عدم ضبط الحلوق جيداً" }
+                ]
+            },
+            {
+                stage: "مرحلة الأعمال الإنشائية والديكورية",
+                items: [
+                    { text: "أعمال المحارة (اللياسة) للحوائط والأسقف", guide: "يتم عمل المحارة مع ضبط الاستواء والزوايا.", mistakes: "• محارة غير مستوية<br>• عدم ضبط الزوايا" },
+                    { text: "تركيب الأسقف المعلقة (الجبس بورد)", guide: "يتم تركيب الجبس بورد مع ضبط الاستواء وأماكن الإضاءة.", mistakes: "• عدم تثبيت الهيكل جيداً<br>• ترك مسافات غير منتظمة" },
+                    { text: "سحب سلك الكهرباء داخل الخراطيم لوحة المفاتيح ورشاشات الإضاءة", guide: "يتم سحب الأسلاك الكهربائية بعد الانتهاء من المحارة.", mistakes: "• سحب الأسلاك قبل المحارة<br>• استخدام أسلاك غير مناسبة" },
+                    { text: "تركيب الأرضيات (سيراميك/بورسلين/رخام) وميول الحمامات والمطابخ", guide: "يتم تركيب الأرضيات مع ضبط الميول في الحمامات والمطابخ.", mistakes: "• عدم عمل ميول صحيحة<br>• استخدام لاصق رديء" },
+                    { text: "تأسيس النقاشة (سيلر ومعجون وصنفرة)", guide: "يتم عمل وجهين معجون على الأقل مع صنفرة جيدة.", mistakes: "• عدم عمل وجهين معجون<br>• صنفرة غير جيدة" },
+                    { text: "تركيب شبابيك الألوميتال أو الـ PVC لمنع التراب والرياح", guide: "يتم تركيب الشبابيك مع عزل جيد.", mistakes: "• عدم عزل الشبابيك جيداً<br>• تركيب غير محكم" }
+                ]
+            },
+            {
+                stage: "مرحلة التشطيب النهائي",
+                items: [
+                    { text: "الوجه الأول من الدهان (البطانة) لتلوين الحوائط باللون المبدئي", guide: "يتم دهان وجه أساس (بطانة) قبل التشطيبات النهائية.", mistakes: "• دهان الوجه النهائي مبكراً<br>• استخدام دهان رديء" },
+                    { text: "تركيب الأبواب الخشبية الداخلية المدهونة والجاهزة على التركيب", guide: "يتم تركيب الأبواب بعد الدهانات مع ضبط الإغلاق.", mistakes: "• تركيب الأبواب قبل الدهانات<br>• عدم ضبط الإغلاق" },
+                    { text: "تشطيب السباكة (تركيب القطع الصحية كالأحواض والخلاطات وقاعدة التواليت)", guide: "يتم تركيب الأدوات الصحية بعد انتهاء الدهانات.", mistakes: "• تركيب الأدوات قبل الدهانات<br>• عدم اختبار التسريبات" },
+                    { text: "تشطيب الكهرباء (وشوش المفاتيح، الفيش، تركيب النجف، الإضاءات والتكييفات)", guide: "يتم تركيب الوشوش والإضاءات بعد انتهاء الدهانات.", mistakes: "• تركيب الوشوش قبل الدهانات<br>• توصيل غير سليم" },
+                    { text: "الوجه الأخير للدهانات (الفينش والرتوش النهائية) بعد الانتهاء من كافة التشطيبات الأخرى", guide: "يتم عمل الوجه النهائي والرتوش بعد كل التشطيبات.", mistakes: "• عمل الوجه النهائي مبكراً<br>• عدم عمل رتوش جيدة" },
+                    { text: "التنظيف النهائي للشقة بالكامل (Deep Clean) لتكون جاهزة لفرش العفش", guide: "يتم تنظيف الشقة بالكامل قبل التسليم.", mistakes: "• تسليم الشقة بدون تنظيف عميق<br>• ترك آثار التشطيب" }
+                ]
+            }
+        ];
+
+        let checkedItems = JSON.parse(localStorage.getItem('nateqn_pro_v10')) || {};
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = '';
+
+            checklistData.forEach((stageData, stageIndex) => {
+                const div = document.createElement('div');
+                div.className = 'border border-zinc-200 rounded-2xl overflow-hidden';
+
+                let itemsHTML = '';
+                stageData.items.forEach((item, itemIndex) => {
+                    const key = `${stageIndex}-${itemIndex}`;
+                    const isChecked = checkedItems[key] || false;
+
+                    itemsHTML += `
+                        <div onclick="showGuideModal(${stageIndex}, ${itemIndex})" 
+                             class="flex items-start gap-x-3 px-5 py-4 border-t cursor-pointer hover:bg-zinc-50 ${isChecked ? 'bg-emerald-50' : ''}">
+                            <input type="checkbox" ${isChecked ? 'checked' : ''} 
+                                   onclick="event.stopImmediatePropagation(); toggleItem('${key}', this.checked)"
+                                   class="w-5 h-5 accent-blue-600 mt-1 cursor-pointer">
+                            <span class="text-[15px] flex-1 ${isChecked ? 'line-through text-zinc-400' : ''}">${item.text}</span>
+                            <i class="fa-solid fa-info-circle text-blue-500 mt-1"></i>
+                        </div>
+                    `;
+                });
+
+                div.innerHTML = `
+                    <div class="bg-blue-700 text-white px-5 py-3 font-semibold">${stageData.stage}</div>
+                    ${itemsHTML}
+                `;
+                container.appendChild(div);
+            });
+            updateProgress();
+        }
+
+        function toggleItem(key, checked) {
+            checkedItems[key] = checked;
+            localStorage.setItem('nateqn_pro_v10', JSON.stringify(checkedItems));
+            renderChecklist();
+        }
+
+        function updateProgress() {
+            let total = 0, checkedCount = 0;
+            checklistData.forEach((stage, s) => {
+                stage.items.forEach((_, i) => {
+                    total++;
+                    if (checkedItems[`${s}-${i}`]) checkedCount++;
+                });
+            });
+            const percent = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+            document.getElementById('progress-bar').style.width = percent + '%';
+            document.getElementById('progress-text').innerText = percent + '%';
+        }
+
+        function showGuideModal(stageIndex, itemIndex) {
+            const item = checklistData[stageIndex].items[itemIndex];
+            document.getElementById('guide-title').innerText = item.text;
+            document.getElementById('guide-steps').innerHTML = `<p>${item.guide}</p>`;
+            document.getElementById('guide-mistakes').innerHTML = item.mistakes;
+            document.getElementById('guide-modal').classList.remove('hidden');
+            document.getElementById('guide-modal').classList.add('flex');
+        }
+
+        function hideGuideModal() {
+            document.getElementById('guide-modal').classList.remove('flex');
+            document.getElementById('guide-modal').classList.add('hidden');
+        }
+
+        function printReport() {
+            const printWindow = window.open('', '_blank');
+            let html = `
+                <html>
+                <head>
+                    <title>تقرير تشطيب - نتقن البناء</title>
+                    <style>
+                        body { font-family: 'Cairo', Arial, sans-serif; padding: 40px; }
+                        h1 { text-align: center; margin-bottom: 20px; }
+                        .stage { margin-top: 25px; color: #1e40af; font-size: 18px; font-weight: bold; }
+                        .item { margin: 8px 0; font-size: 15px; }
+                        .status { float: left; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1>تقرير تشطيب - نتقن البناء</h1>
+                    <p><strong>اسم المشروع:</strong> ${document.getElementById('project-name').value}</p>
+                    <p><strong>نوع المشروع:</strong> ${document.getElementById('project-type').value}</p>
+                    <p><strong>نسبة الإنجاز:</strong> ${document.getElementById('progress-text').innerText}</p>
+                    <hr>
+            `;
+
+            checklistData.forEach((stage, stageIndex) => {
+                html += `<div class="stage">${stage.stage}</div>`;
+                stage.items.forEach((item, itemIndex) => {
+                    const key = `${stageIndex}-${itemIndex}`;
+                    const isDone = checkedItems[key];
+                    const status = isDone ? "✓ تم" : "✗ لم يتم";
+                    html += `<div class="item">• ${item.text} <span class="status">${status}</span></div>`;
+                });
+            });
+
+            html += `</body></html>`;
+            printWindow.document.write(html);
+            printWindow.document.close();
+            setTimeout(() => printWindow.print(), 500);
+        }
+
+        function saveProject() {
+            localStorage.setItem('nateqn_project_name', document.getElementById('project-name').value);
+            localStorage.setItem('nateqn_project_type', document.getElementById('project-type').value);
+            alert('تم حفظ المشروع بنجاح!');
+        }
+
+        function resetProject() {
+            if (confirm('مسح كل بيانات المشروع؟')) {
+                checkedItems = {};
+                localStorage.removeItem('nateqn_pro_v10');
+                renderChecklist();
+            }
+        }
+
+        function showUpgradeModal() {
+            alert('سيتم تفعيل النسخة المدفوعة قريبًا مع صور توضيحية + مشاريع متعددة');
+        }
+
+        function init() {
+            const savedName = localStorage.getItem('nateqn_project_name');
+            const savedType = localStorage.getItem('nateqn_project_type');
+            if (savedName) document.getElementById('project-name').value = savedName;
+            if (savedType) document.getElementById('project-type').value = savedType;
+
+            renderChecklist();
+        }
+
+        init();
+    </script>
+</body>
+</html>
